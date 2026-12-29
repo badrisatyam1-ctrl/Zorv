@@ -84,6 +84,46 @@ test('ZorvMap, ZorvList, and MarkSet WASM wrappers', async () => {
   m2.destroy();
 });
 
+test('ZorvDoc clamps edits at empty and out-of-range boundaries', async () => {
+  const doc = await ZorvDoc.create(1n);
+  try {
+    assert.equal(doc.delete(0, 1).byteLength, 0);
+    assert.equal(doc.getText(), '');
+    doc.insert(10, 'é');
+    doc.insert(-1, 'a');
+    doc.insert(99, 'b');
+    assert.equal(doc.getText(), 'aéb');
+    assert.equal(doc.delete(99, 1).byteLength, 0);
+    doc.delete(1, 99);
+    assert.equal(doc.getText(), 'a');
+    doc.delete(-1, 2);
+    assert.equal(doc.getText(), '');
+  } finally {
+    doc.destroy();
+  }
+});
+
+test('concurrent edits on opposite sides of a surrogate pair converge', async () => {
+  const a = await ZorvDoc.create(1n);
+  const b = await ZorvDoc.create(2n);
+  try {
+    b.applyDelta(a.insert(0, 'é😀界'));
+    const before = a.insert(1, '🌙');
+    const after = b.insert(3, '!');
+    a.applyDelta(after);
+    b.applyDelta(before);
+    assert.equal(a.getText(), 'é🌙😀!界');
+    assert.equal(b.getText(), a.getText());
+
+    a.applyDelta(b.delete(3, 2));
+    assert.equal(a.getText(), 'é🌙!界');
+    assert.equal(b.getText(), a.getText());
+  } finally {
+    a.destroy();
+    b.destroy();
+  }
+});
+
 test('ZorvDoc maps UTF-16 indices accurately for non-ASCII and emoji text', async () => {
   const d1 = await ZorvDoc.create(1n);
   const d2 = await ZorvDoc.create(2n);
