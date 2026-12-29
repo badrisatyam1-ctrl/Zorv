@@ -64,6 +64,18 @@ flowchart TB
 
 ## Build & Test Commands
 
+### Workspace tests
+
+From the repository root, build the packages before running their tests against the compiled output:
+
+```bash
+npm ci
+npm run build
+npm test
+```
+
+This runs the core, CodeMirror, CLI, MCP, adapters and web test suites. Run the native engine, signaling server and Playwright tests separately.
+
 ### 1. C++20 Engine & Property-Based Fuzz Tests (GCC/Clang)
 ```bash
 cmake -S engine -B engine/build
