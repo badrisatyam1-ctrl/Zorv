@@ -136,7 +136,7 @@ test('cli loads file, syncs E2EE binary frames, writes back to disk, and watches
       const timer = setTimeout(() => rejectUrl(new Error(`CLI timed out. Output: ${stdout}`)), 5000);
       child.stdout.on('data', (chunk: Buffer) => {
         stdout += chunk.toString('utf8');
-        const match = stdout.match(/http:\/\/localhost:\d+\/\?room=[^\s]+#key=[^\s]+/);
+        const match = stdout.match(/http:\/\/localhost:\d+\/\?room=[^\s]+#key=[A-Za-z0-9_-]+/);
         if (match) {
           clearTimeout(timer);
           resolveUrl(match[0]);
@@ -217,7 +217,7 @@ test('cli --read-only receives remote updates and writes to disk without broadca
       const timer = setTimeout(() => rejectUrl(new Error(`CLI timed out. Output: ${stdout}`)), 5000);
       child.stdout.on('data', (chunk: Buffer) => {
         stdout += chunk.toString('utf8');
-        const match = stdout.match(/http:\/\/localhost:\d+\/\?room=[^\s]+#key=[^\s]+/);
+        const match = stdout.match(/http:\/\/localhost:\d+\/\?room=[^\s]+#key=[A-Za-z0-9_-]+/);
         if (match) {
           clearTimeout(timer);
           resolveUrl(match[0]);
